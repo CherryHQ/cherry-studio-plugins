@@ -1,0 +1,138 @@
+name: Review community catalog
+on:
+  issues:
+    types: [opened, edited]
+  schedule:
+    - cron: '18 5 * * *'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Scoped public npm package
+        required: true
+        type: string
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'Submit @')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      updates: ${{ steps.inspect.outputs.updates }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: previous
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: CherryHQ/cherry-studio
+          ref: 9f73df5ade378c0cad7d9641536c6eb169ef5103
+          path: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: tools/.node-version
+      - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: tools/package.json
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: tools
+      - id: inspect
+        working-directory: tools
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          set -euo pipefail
+          registry() { node --import tsx scripts/official-plugins/registryCli.ts "$@"; }
+          mkdir -p ../previous/community
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            [[ -d ../candidate/community && ! -L ../candidate/community ]]
+            [[ -f ../candidate/index.json && ! -L ../candidate/index.json ]]
+            registry index ../candidate ../previous > "$RUNNER_TEMP/expected.json"
+            cmp "$RUNNER_TEMP/expected.json" ../candidate/index.json
+            exit 0
+          fi
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            registry list ../previous > "$RUNNER_TEMP/packages"
+          else
+            if [[ $GITHUB_EVENT_NAME == issues ]]; then PACKAGE=${ISSUE_TITLE#Submit }; fi
+            [[ $PACKAGE =~ ^@[a-z0-9-]+/cherry-plugin-[a-z0-9.-]+$ ]]
+            echo "$PACKAGE" > "$RUNNER_TEMP/packages"
+          fi
+          mkdir "$RUNNER_TEMP/proposals"
+          while read -r name; do
+            if ! change=$(registry propose ../candidate "$name"); then
+              [[ $GITHUB_EVENT_NAME == schedule ]] || exit 1
+              echo "::warning::Unable to check $name"
+              continue
+            fi
+            [[ -n $change ]] || continue
+            file="community/${change%@*}.json"
+            output="$RUNNER_TEMP/proposals/$change"
+            mkdir -p "$output/community"
+            registry index ../candidate ../previous > "$output/index.json"
+            mv "../candidate/$file" "$output/$file"
+            if [[ -f ../previous/$file ]]; then cp "../previous/$file" "../candidate/$file"; fi
+          done < "$RUNNER_TEMP/packages"
+          echo "updates=$(find "$RUNNER_TEMP/proposals" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: steps.inspect.outputs.updates && steps.inspect.outputs.updates != '[]'
+        with:
+          name: proposed-records
+          path: ${{ runner.temp }}/proposals/
+          retention-days: 1
+  propose:
+    needs: inspect
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.inspect.outputs.updates && needs.inspect.outputs.updates != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        change: ${{ fromJSON(needs.inspect.outputs.updates) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposed-records
+          path: ${{ runner.temp }}/proposals
+      - env:
+          CHANGE: ${{ matrix.change }}
+          ISSUE: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="review/$CHANGE"
+          existing=$(gh pr list --state open --head "$branch" --json number --jq '.[].number')
+          [[ -z $existing ]] || exit 0
+          file="community/${CHANGE%@*}.json"
+          cp "$RUNNER_TEMP/proposals/$CHANGE/$file" "$file"
+          cp "$RUNNER_TEMP/proposals/$CHANGE/index.json" index.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$file" index.json
+          title="chore(community): review $CHANGE"
+          # Retry after a successful push only if the branch still contains the exact proposal.
+          remote=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -n $remote ]]; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git diff --cached --quiet FETCH_HEAD
+          else
+            git commit -m "$title"
+            git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
+          fi
+          gh pr create --head "$branch" --base main --title "$title" --body "Review the exact npm artifact, identity and access changes. ${ISSUE:+Closes #$ISSUE}"

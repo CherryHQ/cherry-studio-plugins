@@ -1,0 +1,21 @@
+name: Submit a community plugin
+description: Propose a public npm package for review
+title: "Submit @owner/cherry-plugin-name"
+body:
+  - type: markdown
+    attributes:
+      value: Replace the package name in the title. Keep the Submit prefix. The bot resolves the latest npm release and opens a review PR.
+  - type: input
+    id: source
+    attributes:
+      label: Source repository
+      description: Link the source for the proposed version.
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose and requested capabilities
+      description: Explain what the plugin does and why it needs each host capability.
+    validations:
+      required: true
