@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: CherryHQ/cherry-studio
-          ref: 9f73df5ade378c0cad7d9641536c6eb169ef5103
+          ref: 50f6fdafe6e0308d9c443a0e4f50e51f0043e056
           path: tools
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -117,6 +117,8 @@ jobs:
         run: |
           set -euo pipefail
           branch="review/$CHANGE"
+          # Git reserves .lock endings even for valid npm prereleases.
+          [[ $branch != *.lock ]] || branch+=@npm
           existing=$(gh pr list --state open --head "$branch" --json number --jq '.[].number')
           [[ -z $existing ]] || exit 0
           file="community/${CHANGE%@*}.json"

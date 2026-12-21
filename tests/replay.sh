@@ -23,7 +23,7 @@ touch previous/community/.gitkeep
 printf 'throw new Error("archive code ran")\n' >build/com.cherryai.studio/ui/index.mjs
 cli() { (cd tools && node --import tsx scripts/official-plugins/cli.ts "$@"); }
 cli schemas --community ../schemas
-for version in 1.0.0 1.0.1; do
+for version in 1.0.0 1.0.1-alpha.lock 1.0.1; do
   jq --arg v "$version" '.version=$v' schemas/examples/community.json > build/plugin.json
   cli pack --community ../build "../$version" >/dev/null
 done
@@ -80,6 +80,13 @@ if inspect pull_request 1.0.0; then exit 1; fi
 cp previous/index.json candidate/
 inspect schedule 1.0.0
 tail -1 output | grep -Fx 'updates=[]'
+inspect schedule 1.0.1-alpha.lock
+export CHANGE=alice.notes@1.0.1-alpha.lock
+(cd candidate && bash ../step2)
+branch=$(awk '/^pr create --head / {print $4}' run/gh.log)
+git --git-dir=remote show "$branch:index.json" | jq -e '.plugins[0].version=="1.0.1-alpha.lock"'
+cp previous/community/*.json candidate/community/
+cp previous/index.json candidate/
 inspect schedule 1.0.1
 tail -1 output | grep -Fx 'updates=["alice.notes@1.0.1"]'
 jq -e '.plugins[0].version=="1.0.1"' run/proposals/alice.notes@1.0.1/index.json
@@ -87,4 +94,8 @@ cmp candidate/index.json previous/index.json
 jq ' .listed=false' previous/community/alice.notes.json > candidate/community/alice.notes.json
 printf '{\n  "format": 1,\n  "plugins": []\n}\n' > candidate/index.json
 inspect pull_request 1.0.1
+jq '.pin.version="999.0.0"' candidate/community/alice.notes.json > bad.json
+mv bad.json candidate/community/alice.notes.json
+if inspect pull_request 1.0.1 2>unlist.log; then exit 1; fi
+grep -F "retain the reviewed pin" unlist.log
 echo 'Registry replay passed'
