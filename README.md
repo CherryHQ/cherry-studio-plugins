@@ -32,4 +32,4 @@ An issue or a manual dispatch starts a read-only job. It resolves the public npm
 
 Before enabling submissions, protect `main` with review and the `inspect` check, allow GitHub Actions to open pull requests, and approve generated PR checks when prompted. Keep the tool revision pinned to reviewed host code. Verify the example manifest against the published schema tag before accepting the first listing, and update the pin when the schema contract changes.
 
-Run `bash tests/replay.sh /absolute/path/to/cherry-studio` with Git, jq and the installed tools checkout. The replay uses a local Git remote, a stub GitHub CLI and synthetic npm responses. It makes no publication requests.
+Run `bash tests/replay.sh /absolute/path/to/cherry-studio` with Git, jq, shasum and the installed tools checkout. The replay uses a local Git remote, a stub GitHub CLI and synthetic npm responses. It makes no publication requests.

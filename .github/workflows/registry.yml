@@ -79,6 +79,11 @@ jobs:
             fi
             [[ -n $change ]] || continue
             file="community/${change%@*}.json"
+            # Leave room for Git lock suffixes and the PR title prefix on long prereleases.
+            if (( ${#change} > 200 )); then
+              digest=$(printf '%s' "$change" | shasum -a 256)
+              change="${change%@*}@${digest%% *}"
+            fi
             output="$RUNNER_TEMP/proposals/$change"
             mkdir -p "$output/community"
             registry index ../candidate ../previous > "$output/index.json"
@@ -127,6 +132,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$file" index.json
+          version=$(jq -er '.pin.version' "$file")
           title="chore(community): review $CHANGE"
           # Retry after a successful push only if the branch still contains the exact proposal.
           remote=$(git ls-remote --heads origin "refs/heads/$branch")
@@ -137,4 +143,4 @@ jobs:
             git commit -m "$title"
             git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
           fi
-          gh pr create --head "$branch" --base main --title "$title" --body "Review the exact npm artifact, identity and access changes. ${ISSUE:+Closes #$ISSUE}"
+          gh pr create --head "$branch" --base main --title "$title" --body "Review the npm artifact for version $version and check the plugin identity and access changes. ${ISSUE:+Closes #$ISSUE}"

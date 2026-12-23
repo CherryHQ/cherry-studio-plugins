@@ -30,11 +30,12 @@ done
 cat > mock.mjs <<'JS'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-const { VERSION: version, TGZ } = process.env
-const name = '@alice/cherry-plugin-notes'
 const root = 'https://registry.npmjs.org/'
 globalThis.fetch = async url => {
-  const bytes = readFileSync(TGZ)
+  const long = process.env.LONG_OWNER && url.startsWith(root + '@' + process.env.LONG_OWNER)
+  const name = long ? '@' + process.env.LONG_OWNER + '/cherry-plugin-notes' : '@alice/cherry-plugin-notes'
+  const version = long ? process.env.LONG_VERSION : process.env.VERSION
+  const bytes = readFileSync(long ? process.env.LONG_TGZ : process.env.TGZ)
   if (url === root + name + '/-/cherry-plugin-notes-' + version + '.tgz') return new Response(bytes)
   if (['latest', version].some(tag => url === root + name.replace('/', '%2f') + '/' + tag)) {
     return Response.json({ name, version, dist: { integrity: 'sha512-' + createHash('sha512').update(bytes).digest('base64') } })
@@ -98,4 +99,28 @@ jq '.pin.version="999.0.0"' candidate/community/alice.notes.json > bad.json
 mv bad.json candidate/community/alice.notes.json
 if inspect pull_request 1.0.1 2>unlist.log; then exit 1; fi
 grep -F "retain the reviewed pin" unlist.log
+
+# A 257-byte id@version must leave room for the other scheduled proposal.
+cp previous/community/*.json candidate/community/
+cp previous/index.json candidate/
+LONG_OWNER=$(printf '%058d' 0 | tr 0 a)
+export LONG_OWNER LONG_VERSION LONG_TGZ
+id="$LONG_OWNER.notes"
+for LONG_VERSION in 1.0.0 "1.0.1-$(printf '%0186d' 0 | tr 0 b)"; do
+  jq --arg id "$id" --arg v "$LONG_VERSION" '.name=$id | .version=$v' schemas/examples/community.json > build/plugin.json
+  cli pack --community ../build "../long-$LONG_VERSION" >/dev/null
+  LONG_TGZ="$tmp/long-$LONG_VERSION/package.tgz"
+  if [[ $LONG_VERSION == 1.0.0 ]]; then
+    (cd tools && node --import tsx scripts/official-plugins/registryCli.ts propose ../previous "@$LONG_OWNER/cherry-plugin-notes")
+    cp "previous/community/$id.json" candidate/community/
+  fi
+done
+inspect schedule 1.0.1
+updates=$(tail -1 output | cut -d= -f2-)
+jq -e 'length == 2 and index("alice.notes@1.0.1") != null' <<< "$updates"
+CHANGE=$(jq -er '.[] | select(startswith($id + "@"))' --arg id "$id" <<< "$updates")
+(cd candidate && bash ../step2 && bash ../step2)
+branch=$(awk '/^pr create --head / {print $4; exit}' run/gh.log)
+git --git-dir=remote show "$branch:community/$id.json" | jq -e --arg v "$LONG_VERSION" '.pin.version == $v'
+grep -Fq "$LONG_VERSION" run/gh.log
 echo 'Registry replay passed'
