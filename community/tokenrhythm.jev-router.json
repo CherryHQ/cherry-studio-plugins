@@ -1,0 +1,19 @@
+{
+  "listed": true,
+  "pin": {
+    "pluginId": "tokenrhythm.jev-router",
+    "package": "@tokenrhythm/cherry-plugin-jev-router",
+    "version": "0.3.0",
+    "integrity": "sha512-vvbzaHGPqHeQr7HEZhgW6wiDq82tOZNfCtQojjjcuJ5xsxT9Pw3IGq2QNYd4XybHE27vT22rpr3iFVuyjlV44Q==",
+    "engines": {
+      "sdk": "^1.0.0",
+      "cherry": ">=2.3.0 <3"
+    },
+    "hostAccess": [],
+    "entries": [
+      "server",
+      "ui"
+    ],
+    "hostedServers": []
+  }
+}
