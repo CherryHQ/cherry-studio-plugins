@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sequence": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "expiresAt": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "description": "UTC Unix time in seconds"
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^cherry\\.[a-z0-9][a-z0-9.-]*$",
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]",
+                "not": {
+                  "pattern": "[^a-z0-9.-]|[.-]$|--|[.][.]"
+                },
+                "description": "Portable plugin name."
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "preview"
+            ]
+          },
+          "sourceSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "universal",
+              "darwin-arm64",
+              "darwin-x64",
+              "linux-x64",
+              "linux-arm64",
+              "win32-x64",
+              "win32-arm64"
+            ]
+          },
+          "engines": {
+            "type": "object",
+            "properties": {
+              "sdk": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "\\S"
+              },
+              "cherry": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "sdk",
+              "cherry"
+            ],
+            "additionalProperties": false
+          },
+          "capabilityDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "assetUrl": {
+            "type": "string",
+            "pattern": "^https:\\/\\/registry\\.npmjs\\.org\\/@cherrystudio\\/official-[a-z0-9.-]+\\/-\\/official-[a-zA-Z0-9.-]+\\.tgz$"
+          },
+          "integrity": {
+            "type": "string",
+            "pattern": "^sha512-[a-zA-Z0-9+/]{86}==$"
+          },
+          "tarballLength": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "pluginId",
+          "version",
+          "channel",
+          "sourceSha",
+          "platform",
+          "engines",
+          "capabilityDigest",
+          "assetUrl",
+          "integrity",
+          "tarballLength"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "minimumSafeVersions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^cherry\\.[a-z0-9][a-z0-9.-]*$",
+        "allOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]",
+            "not": {
+              "pattern": "[^a-z0-9.-]|[.-]$|--|[.][.]"
+            },
+            "description": "Portable plugin name."
+          }
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 256,
+        "pattern": "^(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?$"
+      }
+    },
+    "revocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^cherry\\.[a-z0-9][a-z0-9.-]*$",
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]",
+                "not": {
+                  "pattern": "[^a-z0-9.-]|[.-]$|--|[.][.]"
+                },
+                "description": "Portable plugin name."
+              }
+            ]
+          },
+          "integrity": {
+            "type": "string",
+            "pattern": "^sha512-[a-zA-Z0-9+/]{86}==$"
+          }
+        },
+        "required": [
+          "pluginId",
+          "integrity"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "sequence",
+    "expiresAt",
+    "releases",
+    "minimumSafeVersions",
+    "revocations"
+  ],
+  "additionalProperties": false,
+  "$id": "https://raw.githubusercontent.com/CherryHQ/cherry-studio-plugins/refs/tags/schema-v1.2.0/catalog.schema.json",
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "releases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "engines": {
+                "type": "object",
+                "properties": {
+                  "sdk": {
+                    "type": "string",
+                    "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+                    "not": {
+                      "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+                    }
+                  },
+                  "cherry": {
+                    "type": "string",
+                    "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+                    "not": {
+                      "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
