@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CherryHQ/cherry-studio-plugins/refs/tags/schema-v1.3.0/plugin.schema.json",
+  "title": "Cherry Studio official plugin",
+  "description": "Machine-readable schema for plugin.json in Agent Plugins 1.1.0. The Agent Plugins specification defines additional semantic and operational requirements.",
+  "$comment": "When loading a plugin, clients must report and ignore unrecognized top-level properties, then validate the remaining manifest against this schema. All other schema violations are fatal.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+      "description": "Canonical identifier of the plugin manifest schema for the Agent Plugins version targeted by this document."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]",
+      "not": {
+        "pattern": "[^a-z0-9.-]|[.-]$|--|[.][.]"
+      },
+      "description": "Portable plugin name."
+    },
+    "version": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable plugin name for presentation."
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "homepage": {
+      "type": "string"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "privacyPolicyUrl": {
+      "type": "string",
+      "description": "Publisher's privacy policy URL (HTTPS recommended)."
+    },
+    "termsOfServiceUrl": {
+      "type": "string",
+      "description": "Publisher's terms of service URL (HTTPS recommended)."
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Plugin extension data keyed by reverse-domain namespace. Agent Plugins assigns no semantics to namespace object contents.",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "name"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^cherry\\.[a-z0-9][a-z0-9.-]*$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])(?:-(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?$"
+        },
+        "extensions": {
+          "type": "object",
+          "properties": {
+            "com.cherryai.studio": {}
+          },
+          "required": [
+            "com.cherryai.studio"
+          ],
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:[.][a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "extensions"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "type": "object",
+          "properties": {
+            "com.cherryai.studio": {
+              "type": "object",
+              "properties": {
+                "$schema": {
+                  "type": "string",
+                  "pattern": "^https:\\/\\/raw\\.githubusercontent\\.com\\/CherryHQ\\/cherry-studio-plugins\\/refs\\/tags\\/schema-v1\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\/extension\\.schema\\.json$"
+                },
+                "engines": {
+                  "type": "object",
+                  "properties": {
+                    "sdk": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S"
+                    },
+                    "cherry": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "sdk",
+                    "cherry"
+                  ],
+                  "additionalProperties": false
+                },
+                "native": {
+                  "type": "object",
+                  "properties": {
+                    "server": {
+                      "type": "string",
+                      "const": "./com.cherryai.studio/server/index.mjs"
+                    }
+                  },
+                  "required": [
+                    "server"
+                  ],
+                  "additionalProperties": false
+                },
+                "hostAccess": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "agent.context.provide",
+                      "agent.conversation.embed",
+                      "agent.sessions.create",
+                      "agent.turns.submit",
+                      "agent.sessions.archive",
+                      "workspace.register",
+                      "model.generate",
+                      "model.image.generate",
+                      "ui.worker",
+                      "agent.list",
+                      "agent.sessions.get",
+                      "workspace.list"
+                    ]
+                  },
+                  "uniqueItems": true
+                },
+                "workers": {
+                  "type": "object",
+                  "properties": {
+                    "protocol": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z][\\w-]{0,95}$"
+                        },
+                        "entry": {
+                          "type": "string",
+                          "const": "./com.cherryai.studio/workers/summary.mjs"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "entry"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "header": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z][\\w-]{0,95}$"
+                        },
+                        "entry": {
+                          "type": "string",
+                          "const": "./com.cherryai.studio/workers/header.mjs"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "entry"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "protocol"
+                  ],
+                  "additionalProperties": false,
+                  "minProperties": 2
+                }
+              },
+              "required": [
+                "$schema",
+                "engines",
+                "native",
+                "hostAccess"
+              ],
+              "additionalProperties": false,
+              "dependentSchemas": {
+                "hostAccess": {
+                  "type": "object",
+                  "if": {
+                    "properties": {
+                      "hostAccess": {
+                        "type": "array",
+                        "contains": {
+                          "const": "ui.worker"
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "workers"
+                    ]
+                  },
+                  "else": {
+                    "properties": {
+                      "workers": false
+                    }
+                  }
+                }
+              },
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "engines": {
+                      "type": "object",
+                      "properties": {
+                        "sdk": {
+                          "type": "string",
+                          "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+                          "not": {
+                            "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+                          }
+                        },
+                        "cherry": {
+                          "type": "string",
+                          "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+                          "not": {
+                            "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

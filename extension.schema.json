@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^https:\\/\\/raw\\.githubusercontent\\.com\\/CherryHQ\\/cherry-studio-plugins\\/refs\\/tags\\/schema-v1\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\.(?:0|[1-9]\\d{0,14}|[1-8]\\d{15}|900[0-6]\\d{12}|90070\\d{11}|90071[0-8]\\d{10}|900719[0-8]\\d{9}|9007199[01]\\d{8}|90071992[0-4]\\d{7}|900719925[0-3]\\d{6}|9007199254[0-6]\\d{5}|90071992547[0-3]\\d{4}|9007199254740[0-8]\\d{2}|90071992547409[0-8]\\d|900719925474099[01])\\/extension\\.schema\\.json$"
+    },
+    "engines": {
+      "type": "object",
+      "properties": {
+        "sdk": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "cherry": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "sdk",
+        "cherry"
+      ],
+      "additionalProperties": false
+    },
+    "native": {
+      "type": "object",
+      "properties": {
+        "server": {
+          "type": "string",
+          "const": "./com.cherryai.studio/server/index.mjs"
+        }
+      },
+      "required": [
+        "server"
+      ],
+      "additionalProperties": false
+    },
+    "hostAccess": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "agent.context.provide",
+          "agent.conversation.embed",
+          "agent.sessions.create",
+          "agent.turns.submit",
+          "agent.sessions.archive",
+          "workspace.register",
+          "model.generate",
+          "model.image.generate",
+          "ui.worker",
+          "agent.list",
+          "agent.sessions.get",
+          "workspace.list"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "workers": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "number",
+          "const": 1
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][\\w-]{0,95}$"
+            },
+            "entry": {
+              "type": "string",
+              "const": "./com.cherryai.studio/workers/summary.mjs"
+            }
+          },
+          "required": [
+            "id",
+            "entry"
+          ],
+          "additionalProperties": false
+        },
+        "header": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][\\w-]{0,95}$"
+            },
+            "entry": {
+              "type": "string",
+              "const": "./com.cherryai.studio/workers/header.mjs"
+            }
+          },
+          "required": [
+            "id",
+            "entry"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol"
+      ],
+      "additionalProperties": false,
+      "minProperties": 2
+    }
+  },
+  "required": [
+    "$schema",
+    "engines",
+    "native",
+    "hostAccess"
+  ],
+  "additionalProperties": false,
+  "$id": "https://raw.githubusercontent.com/CherryHQ/cherry-studio-plugins/refs/tags/schema-v1.3.0/extension.schema.json",
+  "dependentSchemas": {
+    "hostAccess": {
+      "type": "object",
+      "if": {
+        "properties": {
+          "hostAccess": {
+            "type": "array",
+            "contains": {
+              "const": "ui.worker"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workers"
+        ]
+      },
+      "else": {
+        "properties": {
+          "workers": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "engines": {
+          "type": "object",
+          "properties": {
+            "sdk": {
+              "type": "string",
+              "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+              "not": {
+                "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+              }
+            },
+            "cherry": {
+              "type": "string",
+              "pattern": "^(?![\\s\\S]*[~^<>=](?![>=v\\s]*[0-9xX*]))",
+              "not": {
+                "pattern": "(?:^|[\\s|~^<>=])v?\\d+\\.\\d+\\.\\d+\\."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
